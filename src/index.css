@@ -1,0 +1,119 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --color-light-primary: #00513D;
+  --color-light-on-primary: #FFFFFF;
+  --color-light-primary-container: #0F6B52;
+  --color-light-on-primary-container: #98E8C9;
+  --color-light-secondary: #9B4500;
+  --color-light-on-secondary: #FFFFFF;
+  --color-light-secondary-container: #FD8A42;
+  --color-light-on-secondary-container: #682C00;
+  --color-light-tertiary: #3323CC;
+  --color-light-on-tertiary: #FFFFFF;
+  --color-light-tertiary-container: #4D44E3;
+  --color-light-on-tertiary-container: #D7D4FF;
+  --color-light-error: #BA1A1A;
+  --color-light-on-error: #FFFFFF;
+  --color-light-error-container: #FFDAD6;
+  --color-light-on-error-container: #93000A;
+  --color-light-background: #F7FAF6;
+  --color-light-on-background: #181D1A;
+  --color-light-surface: #F7FAF6;
+  --color-light-surface-dim: #D7DBD7;
+  --color-light-surface-bright: #F7FAF6;
+  --color-light-surface-container-lowest: #FFFFFF;
+  --color-light-surface-container-low: #F1F4F0;
+  --color-light-surface-container: #EBEFEB;
+  --color-light-surface-container-high: #E6E9E5;
+  --color-light-surface-container-highest: #E0E3DF;
+  --color-light-on-surface: #181D1A;
+  --color-light-surface-variant: #DAE5DE;
+  --color-light-on-surface-variant: #3F4944;
+  --color-light-outline: #6F7A74;
+  --color-light-outline-variant: #BEC9C2;
+  --color-light-inverse-surface: #2D312F;
+  --color-light-inverse-on-surface: #EEF2EE;
+  --color-light-inverse-primary: #86D6B7;
+
+  --color-dark-primary: #86D6B7;
+  --color-dark-on-primary: #003829;
+  --color-dark-primary-container: #0F6B52;
+  --color-dark-on-primary-container: #98E8C9;
+  --color-dark-secondary: #FFB68E;
+  --color-dark-on-secondary: #532200;
+  --color-dark-secondary-container: #AB4C00;
+  --color-dark-on-secondary-container: #FFE2D5;
+  --color-dark-tertiary: #C3C0FF;
+  --color-dark-on-tertiary: #1D00A5;
+  --color-dark-tertiary-container: #4D44E3;
+  --color-dark-on-tertiary-container: #D7D4FF;
+  --color-dark-error: #FFB4AB;
+  --color-dark-on-error: #690005;
+  --color-dark-error-container: #93000A;
+  --color-dark-on-error-container: #FFDAD6;
+  --color-dark-background: #101412;
+  --color-dark-on-background: #E0E3DF;
+  --color-dark-surface: #101412;
+  --color-dark-surface-dim: #101412;
+  --color-dark-surface-bright: #363A38;
+  --color-dark-surface-container-lowest: #0B0F0D;
+  --color-dark-surface-container-low: #181D1A;
+  --color-dark-surface-container: #1C211E;
+  --color-dark-surface-container-high: #272B29;
+  --color-dark-surface-container-highest: #313633;
+  --color-dark-on-surface: #E0E3DF;
+  --color-dark-surface-variant: #3F4944;
+  --color-dark-on-surface-variant: #BEC9C2;
+  --color-dark-outline: #88938D;
+  --color-dark-outline-variant: #3F4944;
+  --color-dark-inverse-surface: #E0E3DF;
+  --color-dark-inverse-on-surface: #2D312F;
+  --color-dark-inverse-primary: #0F6B52;
+
+  --font-display: "Red Hat Display", sans-serif;
+  --font-headline: "Red Hat Display", sans-serif;
+  --font-title: "Commissioner", sans-serif;
+  --font-body: "Commissioner", sans-serif;
+  --font-label: "Commissioner", sans-serif;
+  --font-mono: "Reddit Mono", monospace;
+
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+}
+
+@layer base {
+  .material-symbols-outlined {
+    font-family: 'Material Symbols Outlined';
+    font-weight: normal;
+    font-style: normal;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1em;
+    height: 1em;
+    line-height: 1;
+    letter-spacing: normal;
+    text-transform: none;
+    white-space: nowrap;
+    word-wrap: normal;
+    direction: ltr;
+    -webkit-font-smoothing: antialiased;
+    user-select: none;
+  }
+
+  .material-symbols-filled {
+    font-variation-settings: 'FILL' 1, 'wght' 500, 'GRAD' 0, 'opsz' 24;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
