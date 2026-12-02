@@ -17,7 +17,7 @@ interface AddingCardScreenProps {
     colorTheme: 'emerald' | 'indigo' | 'charcoal';
     initialBalance: number;
     createWallet: boolean;
-  }) => void;
+  }) => Promise<void> | void;
   onSkipToApp: () => void;
 }
 
@@ -51,6 +51,7 @@ export const AddingCardScreen: React.FC<AddingCardScreenProps> = ({
   const [initialBalance, setInitialBalance] = useState('2500000');
   const [createWallet, setCreateWallet] = useState(true);
   const [error, setError] = useState('');
+  const [saving, setSaving] = useState(false);
 
   const handleCardNumberChange = (raw: string) => {
     const digits = raw.replace(/[^0-9]/g, '').slice(0, 4);
@@ -75,7 +76,7 @@ export const AddingCardScreen: React.FC<AddingCardScreenProps> = ({
 
   const activeThemeClass = CARD_THEMES.find((t) => t.id === colorTheme)?.bg || CARD_THEMES[0].bg;
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (digitsOnly.length !== 4) {
       setError('Masukkan 4 digit terakhir kartu saja. Jangan masukkan nomor kartu lengkap.');
@@ -89,17 +90,25 @@ export const AddingCardScreen: React.FC<AddingCardScreenProps> = ({
       setError('Masukkan masa berlaku MM/YY dengan benar.');
       return;
     }
-    onSaveCard({
-      bankName,
-      cardType,
-      network,
-      holderName: holderName.trim(),
-      last4: digitsOnly.slice(-4),
-      expiry,
-      colorTheme,
-      initialBalance: Number(initialBalance.replace(/[^0-9]/g, '')) || 0,
-      createWallet,
-    });
+    setError('');
+    setSaving(true);
+    try {
+      await onSaveCard({
+        bankName,
+        cardType,
+        network,
+        holderName: holderName.trim(),
+        last4: digitsOnly.slice(-4),
+        expiry,
+        colorTheme,
+        initialBalance: Number(initialBalance.replace(/[^0-9]/g, '')) || 0,
+        createWallet,
+      });
+    } catch {
+      setError('Gagal menyimpan kartu. Silakan coba lagi.');
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
@@ -316,9 +325,10 @@ export const AddingCardScreen: React.FC<AddingCardScreenProps> = ({
 
         <button
           type="submit"
-          className="w-full min-h-[48px] px-5 py-3 rounded-xl bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-[14px] font-semibold hover:bg-light-primary-container dark:hover:opacity-90 transition-colors"
+          disabled={saving}
+          className="w-full min-h-[48px] px-5 py-3 rounded-xl bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-[14px] font-semibold hover:bg-light-primary-container dark:hover:opacity-90 transition-colors disabled:opacity-50"
         >
-          Simpan Kartu &amp; Lanjutkan
+          {saving ? 'Menyimpan Kartu...' : 'Simpan Kartu & Lanjutkan'}
         </button>
       </form>
     </AuthShell>

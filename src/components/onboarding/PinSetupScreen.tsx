@@ -5,8 +5,9 @@ interface PinSetupScreenProps {
   darkMode: boolean;
   onToggleTheme: () => void;
   onBack: () => void;
-  onComplete: (pin: string) => void;
-  onSkipToApp: () => void;
+  onComplete: (pin: string) => Promise<void> | void;
+  onSkipPin?: () => Promise<void> | void;
+  onSkipToApp?: () => void;
 }
 
 export const PinSetupScreen: React.FC<PinSetupScreenProps> = ({
@@ -14,16 +15,19 @@ export const PinSetupScreen: React.FC<PinSetupScreenProps> = ({
   onToggleTheme,
   onBack,
   onComplete,
+  onSkipPin,
   onSkipToApp,
 }) => {
   const [phase, setPhase] = useState<'create' | 'confirm'>('create');
   const [firstPin, setFirstPin] = useState('');
   const [confirmPin, setConfirmPin] = useState('');
   const [error, setError] = useState('');
+  const [saving, setSaving] = useState(false);
 
   const activePin = phase === 'create' ? firstPin : confirmPin;
 
   const pushDigit = (digit: string) => {
+    if (saving) return;
     setError('');
     if (phase === 'create') {
       if (firstPin.length >= 6) return;
@@ -38,7 +42,21 @@ export const PinSetupScreen: React.FC<PinSetupScreenProps> = ({
       setConfirmPin(next);
       if (next.length === 6) {
         if (next === firstPin) {
-          setTimeout(() => onComplete(next), 180);
+          setTimeout(async () => {
+            setSaving(true);
+            try {
+              await onComplete(next);
+            } catch (err) {
+              setError(
+                err instanceof Error
+                  ? err.message
+                  : 'Gagal menyimpan PIN keamanan. Silakan coba lagi.',
+              );
+              setConfirmPin('');
+            } finally {
+              setSaving(false);
+            }
+          }, 180);
         } else {
           setError('PIN konfirmasi tidak sama. Silakan ulangi.');
           setTimeout(() => setConfirmPin(''), 350);
@@ -48,11 +66,28 @@ export const PinSetupScreen: React.FC<PinSetupScreenProps> = ({
   };
 
   const popDigit = () => {
+    if (saving) return;
     setError('');
     if (phase === 'create') {
       setFirstPin((p) => p.slice(0, -1));
     } else {
       setConfirmPin((p) => p.slice(0, -1));
+    }
+  };
+
+  const handleSkipPin = async () => {
+    if (!onSkipPin || saving) return;
+    setError('');
+    setSaving(true);
+    try {
+      await onSkipPin();
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : 'Gagal melanjutkan tanpa PIN. Silakan coba lagi.',
+      );
+      setSaving(false);
     }
   };
 
@@ -69,6 +104,7 @@ export const PinSetupScreen: React.FC<PinSetupScreenProps> = ({
   });
 
   const handleResetPhase = () => {
+    if (saving) return;
     setPhase('create');
     setFirstPin('');
     setConfirmPin('');
@@ -77,13 +113,13 @@ export const PinSetupScreen: React.FC<PinSetupScreenProps> = ({
 
   return (
     <AuthShell
-      stepLabel="Keamanan PIN · Langkah 4 dari 4"
+      stepLabel="Kunci Layar PIN (Opsional) · Langkah 4 dari 4"
       currentStep={4}
       totalSteps={4}
-      title={phase === 'create' ? 'Buat PIN Keamanan 6 Digit' : 'Konfirmasi PIN Anda'}
+      title={phase === 'create' ? 'Buat Kunci Layar PIN 6 Digit?' : 'Konfirmasi PIN Anda'}
       subtitle={
         phase === 'create'
-          ? 'PIN digunakan untuk membuka aplikasi dengan cepat dan mengotorisasi perubahan saldo.'
+          ? 'Opsional: Pasang PIN untuk mengunci tampilan aplikasi di perangkat, atau lanjutkan tanpa PIN dan atur kapan saja di Menu.'
           : 'Masukkan kembali 6 digit PIN yang sama untuk memastikan tidak ada salah ketik.'
       }
       darkMode={darkMode}
@@ -96,7 +132,7 @@ export const PinSetupScreen: React.FC<PinSetupScreenProps> = ({
             lock
           </span>
           <p className="font-body text-[13px] text-light-on-surface-variant dark:text-dark-on-surface-variant leading-relaxed">
-            Anda dapat mengetik angka langsung dari keyboard atau menekan tombol angka di layar.
+            Penggunaan PIN bersifat opsional. Anda tetap bisa mengaktifkan atau menonaktifkan PIN kapan saja melalui halaman Menu.
           </p>
         </div>
       }
@@ -125,7 +161,11 @@ export const PinSetupScreen: React.FC<PinSetupScreenProps> = ({
           </p>
         ) : (
           <p className="text-[12px] font-medium text-light-on-surface-variant dark:text-dark-on-surface-variant min-h-[20px]">
-            {phase === 'create' ? 'Langkah 1/2: Masukkan PIN baru' : 'Langkah 2/2: Ulangi PIN yang sama'}
+            {saving
+              ? 'Menyimpan pengaturan akun...'
+              : phase === 'create'
+                ? 'Langkah 1/2: Masukkan PIN baru (opsional)'
+                : 'Langkah 2/2: Ulangi PIN yang sama'}
           </p>
         )}
 
@@ -135,8 +175,9 @@ export const PinSetupScreen: React.FC<PinSetupScreenProps> = ({
             <button
               key={num}
               type="button"
+              disabled={saving}
               onClick={() => pushDigit(num)}
-              className="h-14 rounded-2xl bg-light-surface-container-low dark:bg-dark-surface-container hover:bg-light-surface-container dark:hover:bg-dark-surface-container-high active:scale-95 font-display text-[20px] font-semibold text-light-on-surface dark:text-dark-on-surface tabular-nums transition-all"
+              className="h-14 rounded-2xl bg-light-surface-container-low dark:bg-dark-surface-container hover:bg-light-surface-container dark:hover:bg-dark-surface-container-high active:scale-95 font-display text-[20px] font-semibold text-light-on-surface dark:text-dark-on-surface tabular-nums transition-all disabled:opacity-50"
             >
               {num}
             </button>
@@ -144,31 +185,47 @@ export const PinSetupScreen: React.FC<PinSetupScreenProps> = ({
 
           <button
             type="button"
+            disabled={saving}
             onClick={handleResetPhase}
-            className="h-14 rounded-2xl font-label text-[12px] font-semibold text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container"
+            className="h-14 rounded-2xl font-label text-[12px] font-semibold text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container disabled:opacity-50"
           >
             Ulangi
           </button>
 
           <button
             type="button"
+            disabled={saving}
             onClick={() => pushDigit('0')}
-            className="h-14 rounded-2xl bg-light-surface-container-low dark:bg-dark-surface-container hover:bg-light-surface-container dark:hover:bg-dark-surface-container-high active:scale-95 font-display text-[20px] font-semibold text-light-on-surface dark:text-dark-on-surface tabular-nums transition-all"
+            className="h-14 rounded-2xl bg-light-surface-container-low dark:bg-dark-surface-container hover:bg-light-surface-container dark:hover:bg-dark-surface-container-high active:scale-95 font-display text-[20px] font-semibold text-light-on-surface dark:text-dark-on-surface tabular-nums transition-all disabled:opacity-50"
           >
             0
           </button>
 
           <button
             type="button"
+            disabled={saving}
             onClick={popDigit}
             aria-label="Hapus satu digit"
-            className="h-14 rounded-2xl flex items-center justify-center text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container"
+            className="h-14 rounded-2xl flex items-center justify-center text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container disabled:opacity-50"
           >
             <span className="material-symbols-outlined text-[22px]" aria-hidden="true">
               backspace
             </span>
           </button>
         </div>
+
+        {onSkipPin && (
+          <div className="w-full max-w-[280px] pt-1">
+            <button
+              type="button"
+              disabled={saving}
+              onClick={() => void handleSkipPin()}
+              className="w-full min-h-[44px] px-4 py-2.5 rounded-xl border border-light-outline-variant dark:border-dark-outline-variant font-label text-[13px] font-semibold text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container transition-colors disabled:opacity-50"
+            >
+              Lanjutkan Tanpa PIN
+            </button>
+          </div>
+        )}
       </div>
     </AuthShell>
   );

@@ -10,6 +10,7 @@ import {
   formatCompactRupiah,
   formatDisplayDate,
   formatRupiah,
+  getCurrentPeriodLabel,
 } from "../utils/formatters";
 
 interface BudgetAlert {
@@ -106,7 +107,10 @@ export const BerandaView: React.FC<BerandaViewProps> = ({
       <div className="lg:col-span-7 flex flex-col gap-5 lg:gap-6">
         {/* Total Saldo Hero Card */}
         <section aria-labelledby="heading-saldo">
-          <article className="p-6 rounded-2xl bg-light-primary dark:bg-dark-primary-container text-light-on-primary dark:text-dark-on-primary-container flex flex-col gap-5">
+          <article
+            data-tour="dashboard-balance"
+            className="p-6 rounded-2xl bg-light-primary dark:bg-dark-primary-container text-light-on-primary dark:text-dark-on-primary-container flex flex-col gap-5"
+          >
             <div className="flex items-start justify-between gap-3">
               <div className="flex flex-col gap-1">
                 <span
@@ -172,6 +176,7 @@ export const BerandaView: React.FC<BerandaViewProps> = ({
             <div className="grid grid-cols-2 gap-3">
               <button
                 type="button"
+                data-tour="add-transaction"
                 onClick={onOpenCatat}
                 className="inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[44px] rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest text-light-primary dark:text-dark-primary hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low transition-colors duration-100 font-label text-[14px] font-semibold whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
               >
@@ -214,7 +219,7 @@ export const BerandaView: React.FC<BerandaViewProps> = ({
               Ringkasan Bulan Ini
             </h2>
             <span className="font-label text-[12px] font-semibold text-light-on-surface-variant dark:text-dark-on-surface-variant shrink-0">
-              1 – 30 Nov 2026
+              {getCurrentPeriodLabel(new Date(), true)}
             </span>
           </div>
 

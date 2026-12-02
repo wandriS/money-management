@@ -1,7 +1,10 @@
 
 import React, { useState } from "react";
-import { reload, signInWithEmailAndPassword } from "firebase/auth";
-import { auth } from "../../lib/firebase";
+import {
+  sendPasswordResetEmail,
+  signInWithEmailAndPassword,
+} from "firebase/auth";
+import { auth, formatFirebaseAuthError } from "../../lib/firebase";
 import { UserProfile } from "../../types/finance";
 import { AuthShell } from "./AuthShell";
 
@@ -30,8 +33,10 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
   const [loading, setLoading] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
+  const [resetLoading, setResetLoading] = useState(false);
 
   // ==========================================
   // EMAIL LOGIN
@@ -40,6 +45,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
+    setNotice("");
     setLoading(true);
 
     try {
@@ -49,13 +55,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
         password,
       );
 
-      await reload(credential.user);
-
-      const user = auth.currentUser;
-
-      if (!user) {
-        throw new Error("Sesi login tidak ditemukan. Silakan coba lagi.");
-      }
+      const user = credential.user;
 
       const profile = {
         fullName: user.displayName || "",
@@ -70,30 +70,37 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
 
       onSuccess();
     } catch (err) {
-      const code =
-        err && typeof err === "object" && "code" in err
-          ? String(err.code)
-          : "";
-
-      const messages: Record<string, string> = {
-        "auth/invalid-credential": "Email atau kata sandi salah.",
-        "auth/user-not-found": "Akun tidak ditemukan.",
-        "auth/wrong-password": "Email atau kata sandi salah.",
-        "auth/invalid-email": "Format email tidak valid.",
-        "auth/too-many-requests":
-          "Terlalu banyak percobaan. Coba lagi nanti.",
-        "auth/network-request-failed":
-          "Koneksi internet bermasalah.",
-      };
-
-      setError(
-        err instanceof Error && !code
-          ? err.message
-          : messages[code] ||
-              "Login gagal. Periksa email dan kata sandi.",
-      );
+      console.error("Email login error:", err);
+      setError(formatFirebaseAuthError(err, "login"));
     } finally {
       setLoading(false);
+    }
+  };
+
+  // ==========================================
+  // RESET PASSWORD
+  // ==========================================
+
+  const handleResetPassword = async () => {
+    setError("");
+    setNotice("");
+    const trimmedEmail = email.trim();
+    if (!trimmedEmail) {
+      setError("Masukkan alamat email Anda terlebih dahulu untuk reset kata sandi.");
+      return;
+    }
+
+    setResetLoading(true);
+    try {
+      await sendPasswordResetEmail(auth, trimmedEmail);
+      setNotice(
+        `Tautan reset kata sandi telah dikirim ke ${trimmedEmail}. Periksa kotak masuk atau folder Spam.`,
+      );
+    } catch (err) {
+      console.error("Reset password error:", err);
+      setError(formatFirebaseAuthError(err, "reset"));
+    } finally {
+      setResetLoading(false);
     }
   };
 
@@ -103,16 +110,13 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
 
   const handleGoogleLogin = async () => {
     setError("");
+    setNotice("");
     setGoogleLoading(true);
 
     try {
       await onGoogleSignIn();
     } catch (err) {
-      setError(
-        err instanceof Error
-          ? err.message
-          : "Login Google gagal. Silakan coba lagi.",
-      );
+      setError(formatFirebaseAuthError(err, "google"));
     } finally {
       setGoogleLoading(false);
     }
@@ -363,17 +367,29 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
           className="relative z-10 flex flex-col gap-4"
         >
 
-          {/* ERROR */}
+          {/* ERROR & NOTICE */}
 
           {error && (
             <div
               role="alert"
-              className="login-fade p-3.5 rounded-xl bg-light-error-container dark:bg-dark-error-container text-light-on-error-container dark:text-dark-on-error-container text-[13px] font-medium flex items-center gap-2"
+              className="login-fade p-3.5 rounded-xl bg-light-error-container dark:bg-dark-error-container text-light-on-error-container dark:text-dark-on-error-container text-[13px] font-medium flex items-start gap-2"
             >
-              <span className="material-symbols-outlined text-lg">
+              <span className="material-symbols-outlined text-lg shrink-0 mt-0.5">
                 error
               </span>
-              {error}
+              <span className="leading-relaxed break-words">{error}</span>
+            </div>
+          )}
+
+          {notice && (
+            <div
+              role="status"
+              className="login-fade p-3.5 rounded-xl bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/20 text-emerald-700 dark:text-emerald-300 text-[13px] font-medium flex items-start gap-2"
+            >
+              <span className="material-symbols-outlined text-lg shrink-0 mt-0.5">
+                check_circle
+              </span>
+              <span className="leading-relaxed break-words">{notice}</span>
             </div>
           )}
 
@@ -405,10 +421,24 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
 
           {/* PASSWORD */}
 
-          <label className="login-fade login-delay-2 flex flex-col gap-1.5">
-            <span className="font-label text-[12px] font-semibold text-light-on-surface-variant dark:text-dark-on-surface-variant">
-              Kata Sandi
-            </span>
+          <div className="login-fade login-delay-2 flex flex-col gap-1.5">
+            <div className="flex items-center justify-between gap-2">
+              <label
+                htmlFor="login-password-input"
+                className="font-label text-[12px] font-semibold text-light-on-surface-variant dark:text-dark-on-surface-variant"
+              >
+                Kata Sandi
+              </label>
+
+              <button
+                type="button"
+                onClick={handleResetPassword}
+                disabled={resetLoading || loading || googleLoading}
+                className="font-label text-[12px] font-semibold text-emerald-600 dark:text-emerald-400 hover:text-emerald-700 disabled:opacity-50 transition"
+              >
+                {resetLoading ? "Mengirim..." : "Lupa kata sandi?"}
+              </button>
+            </div>
 
             <div className="login-input flex items-center gap-3 w-full min-h-[48px] px-3.5 rounded-xl bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant">
 
@@ -417,6 +447,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
               </span>
 
               <input
+                id="login-password-input"
                 type={showPassword ? "text" : "password"}
                 autoComplete="current-password"
                 required
@@ -435,7 +466,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
               </button>
 
             </div>
-          </label>
+          </div>
 
           {/* EMAIL LOGIN BUTTON */}
 

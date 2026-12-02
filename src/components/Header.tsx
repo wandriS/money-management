@@ -1,5 +1,6 @@
 import React from 'react';
 import { NavTab } from '../types/finance';
+import { PWAInstallButton } from './PWAInstallButton';
 
 interface HeaderProps {
   activeTab: NavTab;
@@ -48,6 +49,8 @@ export const Header: React.FC<HeaderProps> = ({
         </button>
 
         <div className="flex items-center gap-1 shrink-0">
+          <PWAInstallButton variant="compact" />
+
           <button
             type="button"
             onClick={onToggleTheme}

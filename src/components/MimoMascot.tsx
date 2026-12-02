@@ -4,11 +4,13 @@ import React from "react";
 interface MimoMascotProps {
   message?: string;
   size?: number;
+  hideMessage?: boolean;
 }
 
 export function MimoMascot({
   message = "Halo! Aku Mimo! 👋",
   size = 260,
+  hideMessage = false,
 }: MimoMascotProps) {
   return (
     <div className="mimo-container">
@@ -255,7 +257,7 @@ export function MimoMascot({
         <path d="M256 105 L259 113 L267 116 L259 119 L256 127 L253 119 L245 116 L253 113Z" fill="#70c9ff"/>
       </svg>
 
-      <div className="mimo-message">{message}</div>
+      {!hideMessage && <div className="mimo-message">{message}</div>}
     </div>
   );
 }

@@ -10,7 +10,10 @@ interface DompetViewProps {
   onToggleBalance: () => void;
   onOpenTransfer: () => void;
   onOpenAddWallet: () => void;
-  onUpdateWalletBalance: (walletId: string, newBalance: number) => void;
+  onUpdateWalletBalance: (
+    walletId: string,
+    newBalance: number,
+  ) => Promise<void> | void;
 }
 
 const WALLET_TYPE_LABELS: Record<Wallet["type"], string> = {
@@ -31,6 +34,8 @@ export const DompetView: React.FC<DompetViewProps> = ({
 }) => {
   const [editingWallet, setEditingWallet] = useState<Wallet | null>(null);
   const [balanceInput, setBalanceInput] = useState("");
+  const [adjustError, setAdjustError] = useState("");
+  const [savingAdjust, setSavingAdjust] = useState(false);
 
   const walletStats = useMemo(() => {
     const stats: Record<string, { inflow: number; outflow: number }> = {};
@@ -64,16 +69,35 @@ export const DompetView: React.FC<DompetViewProps> = ({
   const startAdjust = (wallet: Wallet) => {
     setEditingWallet(wallet);
     setBalanceInput(String(wallet.balance));
+    setAdjustError("");
+    setSavingAdjust(false);
   };
 
-  const handleSaveAdjust = (e: React.FormEvent) => {
+  const handleSaveAdjust = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!editingWallet) return;
-    const numeric = Number(balanceInput.replace(/[^0-9]/g, ""));
-    if (!Number.isNaN(numeric)) {
-      onUpdateWalletBalance(editingWallet.id, numeric);
+    if (!editingWallet || savingAdjust) return;
+
+    const raw = balanceInput.trim();
+    const numeric = Number(raw);
+    if (!raw || Number.isNaN(numeric) || numeric < 0) {
+      setAdjustError("Masukkan nominal saldo akhir yang valid (minimal 0).");
+      return;
     }
-    setEditingWallet(null);
+
+    setSavingAdjust(true);
+    setAdjustError("");
+    try {
+      await onUpdateWalletBalance(editingWallet.id, Math.round(numeric));
+      setEditingWallet(null);
+    } catch (err) {
+      setAdjustError(
+        err instanceof Error
+          ? err.message
+          : "Gagal memperbarui saldo dompet. Silakan coba lagi.",
+      );
+    } finally {
+      setSavingAdjust(false);
+    }
   };
 
   return (
@@ -272,6 +296,17 @@ export const DompetView: React.FC<DompetViewProps> = ({
             >
               Sesuaikan Saldo {editingWallet.name}
             </h3>
+            <p className="text-[12px] text-light-on-surface-variant dark:text-dark-on-surface-variant">
+              Selisih saldo otomatis dicatat sebagai riwayat Penyesuaian Saldo tanpa memengaruhi laporan pemasukan/pengeluaran bulanan.
+            </p>
+            {adjustError && (
+              <p
+                role="alert"
+                className="text-[12px] font-medium text-light-error dark:text-dark-error"
+              >
+                {adjustError}
+              </p>
+            )}
             <label className="flex flex-col gap-1.5">
               <span className="font-label text-[12px] font-semibold text-light-on-surface-variant dark:text-dark-on-surface-variant">
                 Saldo Terkini (Rp)
@@ -288,16 +323,18 @@ export const DompetView: React.FC<DompetViewProps> = ({
             <div className="flex items-center justify-end gap-2 pt-2">
               <button
                 type="button"
+                disabled={savingAdjust}
                 onClick={() => setEditingWallet(null)}
-                className="px-4 py-2 min-h-[44px] rounded-xl font-label text-[13px] font-semibold text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container"
+                className="px-4 py-2 min-h-[44px] rounded-xl font-label text-[13px] font-semibold text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container disabled:opacity-50"
               >
                 Batal
               </button>
               <button
                 type="submit"
-                className="px-5 py-2 min-h-[44px] rounded-xl bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-[13px] font-semibold"
+                disabled={savingAdjust}
+                className="px-5 py-2 min-h-[44px] rounded-xl bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-[13px] font-semibold disabled:opacity-50"
               >
-                Simpan
+                {savingAdjust ? "Menyimpan..." : "Simpan"}
               </button>
             </div>
           </form>

@@ -60,6 +60,7 @@ export const AccountVerificationScreen: React.FC<
         return;
       }
 
+      await auth.currentUser.getIdToken(true);
       onVerified();
     } catch (err) {
       setError(
@@ -87,6 +88,7 @@ export const AccountVerificationScreen: React.FC<
       await reload(user);
 
       if (user.emailVerified) {
+        await user.getIdToken(true);
         onVerified();
         return;
       }

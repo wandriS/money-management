@@ -27,11 +27,15 @@ export const INITIAL_WALLETS: Wallet[] = [
   },
 ];
 
-// Totals calibrated to match Beranda Stitch design for November 2026:
-// Total Saldo: Rp 18.745.000
-// Pemasukan Nov 2026: +Rp 12.500.000
-// Pengeluaran Nov 2026: -Rp 6.840.000 (Primer 3.556.800 [52%], Sekunder 2.120.400 [31%], Tersier 1.162.800 [17%])
-// Makan di Luar: 128.000 + 712.000 = 840.000 / 1.000.000 = 84%
+function relativeDate(daysAgo: number): string {
+  const d = new Date();
+  d.setDate(d.getDate() - daysAgo);
+  const year = d.getFullYear();
+  const month = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
+
 export const INITIAL_TRANSACTIONS: Transaction[] = [
   {
     id: 'tx-1',
@@ -41,9 +45,9 @@ export const INITIAL_TRANSACTIONS: Transaction[] = [
     category: 'Makan & Dapur',
     needTier: 'primer',
     walletId: 'tunai',
-    date: '2026-11-30',
+    date: relativeDate(0),
     icon: 'restaurant',
-    note: 'Pasar pagi minggu terakhir November',
+    note: 'Belanja bahan masakan harian',
   },
   {
     id: 'tx-2',
@@ -53,7 +57,7 @@ export const INITIAL_TRANSACTIONS: Transaction[] = [
     category: 'Internet & Komunikasi',
     needTier: 'sekunder',
     walletId: 'bca-utama',
-    date: '2026-11-29',
+    date: relativeDate(1),
     icon: 'wifi',
     note: 'Tagihan bulanan fiber 50 Mbps',
   },
@@ -65,7 +69,7 @@ export const INITIAL_TRANSACTIONS: Transaction[] = [
     category: 'Makan di Luar',
     needTier: 'tersier',
     walletId: 'gopay-ovo',
-    date: '2026-11-28',
+    date: relativeDate(2),
     icon: 'local_cafe',
     note: 'Kedai kopi bersama rekan kerja',
   },
@@ -76,9 +80,9 @@ export const INITIAL_TRANSACTIONS: Transaction[] = [
     type: 'income',
     category: 'Gaji',
     walletId: 'bca-utama',
-    date: '2026-11-25',
+    date: relativeDate(5),
     icon: 'payments',
-    note: 'Gaji pokok bulan November 2026',
+    note: 'Gaji pokok bulanan',
   },
   {
     id: 'tx-5',
@@ -88,7 +92,7 @@ export const INITIAL_TRANSACTIONS: Transaction[] = [
     category: 'Pakaian & Perawatan',
     needTier: 'sekunder',
     walletId: 'gopay-ovo',
-    date: '2026-11-22',
+    date: relativeDate(7),
     icon: 'checkroom',
   },
   {
@@ -99,7 +103,7 @@ export const INITIAL_TRANSACTIONS: Transaction[] = [
     category: 'Makan di Luar',
     needTier: 'tersier',
     walletId: 'gopay-ovo',
-    date: '2026-11-21',
+    date: relativeDate(8),
     icon: 'dining',
     note: 'Makan malam keluarga',
   },
@@ -111,7 +115,7 @@ export const INITIAL_TRANSACTIONS: Transaction[] = [
     category: 'Makan & Dapur',
     needTier: 'primer',
     walletId: 'bca-utama',
-    date: '2026-11-20',
+    date: relativeDate(9),
     icon: 'shopping_basket',
   },
   {
@@ -121,7 +125,7 @@ export const INITIAL_TRANSACTIONS: Transaction[] = [
     type: 'income',
     category: 'Proyek Lepas',
     walletId: 'bca-utama',
-    date: '2026-11-18',
+    date: relativeDate(11),
     icon: 'work',
     note: 'Termin pelunasan klien studio',
   },
@@ -133,7 +137,7 @@ export const INITIAL_TRANSACTIONS: Transaction[] = [
     category: 'Transportasi',
     needTier: 'sekunder',
     walletId: 'gopay-ovo',
-    date: '2026-11-16',
+    date: relativeDate(13),
     icon: 'directions_car',
   },
   {
@@ -144,7 +148,7 @@ export const INITIAL_TRANSACTIONS: Transaction[] = [
     category: 'Tagihan Rumah',
     needTier: 'primer',
     walletId: 'bca-utama',
-    date: '2026-11-14',
+    date: relativeDate(15),
     icon: 'bolt',
   },
   {
@@ -155,7 +159,7 @@ export const INITIAL_TRANSACTIONS: Transaction[] = [
     category: 'Pendidikan & Kursus',
     needTier: 'sekunder',
     walletId: 'bca-utama',
-    date: '2026-11-12',
+    date: relativeDate(17),
     icon: 'school',
   },
   {
@@ -166,7 +170,7 @@ export const INITIAL_TRANSACTIONS: Transaction[] = [
     category: 'Tempat Tinggal',
     needTier: 'primer',
     walletId: 'bca-utama',
-    date: '2026-11-10',
+    date: relativeDate(19),
     icon: 'home',
   },
   {
@@ -177,7 +181,7 @@ export const INITIAL_TRANSACTIONS: Transaction[] = [
     category: 'Hiburan',
     needTier: 'tersier',
     walletId: 'gopay-ovo',
-    date: '2026-11-05',
+    date: relativeDate(22),
     icon: 'movie',
   },
 ];
@@ -230,7 +234,7 @@ export const INITIAL_NOTIFICATIONS: AppNotification[] = [
   {
     id: 'notif-1',
     title: 'Anggaran Makan di Luar mencapai 84%',
-    message: 'Terpakai Rp 840.000 dari batas Rp 1.000.000 untuk bulan November 2026.',
+    message: 'Terpakai Rp 840.000 dari batas Rp 1.000.000 untuk bulan ini.',
     severity: 'warning',
     dateLabel: 'Hari ini',
     read: false,

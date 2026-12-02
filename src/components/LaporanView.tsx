@@ -151,7 +151,10 @@ export const LaporanView: React.FC<LaporanViewProps> = ({
       {/* Main Analytics */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Distribution Card */}
-        <article className="lg:col-span-5 p-5 rounded-2xl bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-4">
+        <article
+          data-tour="reports-overview"
+          className="lg:col-span-5 p-5 rounded-2xl bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-4"
+        >
           <div className="flex items-center justify-between">
             <div>
               <h2 className="font-headline text-[17px] font-bold text-light-on-surface dark:text-dark-on-surface">

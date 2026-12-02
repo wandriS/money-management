@@ -15,6 +15,18 @@ export interface Wallet {
   accountLabel?: string;
 }
 
+export interface BankCard {
+  id: string;
+  bankName: string;
+  cardType: "debit" | "credit";
+  network: "VISA" | "Mastercard" | "GPN";
+  holderName: string;
+  last4: string;
+  expiry: string;
+  colorTheme: "emerald" | "indigo" | "charcoal";
+  walletId?: string;
+}
+
 export interface Transaction {
   id: string;
   title: string;
@@ -50,6 +62,10 @@ export interface UserProfile {
   currency: string;
   occupation: string;
   monthlyIncomeEstimate: number;
+  pinHash?: string;
+  onboardingCompleted?: boolean;
+  isVerified?: boolean;
+  tourCompleted?: boolean;
 }
 
 export interface AppNotification {
