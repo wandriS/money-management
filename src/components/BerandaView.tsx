@@ -1,16 +1,16 @@
-import React from 'react';
+import React from "react";
 import {
   CompositionTarget,
   NavTab,
   NeedTier,
   Transaction,
   Wallet,
-} from '../types/finance';
+} from "../types/finance";
 import {
   formatCompactRupiah,
   formatDisplayDate,
   formatRupiah,
-} from '../utils/formatters';
+} from "../utils/formatters";
 
 interface BudgetAlert {
   id: string;
@@ -44,20 +44,21 @@ interface BerandaViewProps {
   onSelectTransaction: (tx: Transaction) => void;
 }
 
-const NEED_TIER_LABELS: Record<NeedTier, { label: string; textClass: string }> = {
-  primer: {
-    label: 'Primer',
-    textClass: 'text-light-primary dark:text-dark-primary',
-  },
-  sekunder: {
-    label: 'Sekunder',
-    textClass: 'text-light-secondary dark:text-dark-secondary',
-  },
-  tersier: {
-    label: 'Tersier',
-    textClass: 'text-light-tertiary dark:text-dark-tertiary',
-  },
-};
+const NEED_TIER_LABELS: Record<NeedTier, { label: string; textClass: string }> =
+  {
+    primer: {
+      label: "Primer",
+      textClass: "text-light-primary dark:text-dark-primary",
+    },
+    sekunder: {
+      label: "Sekunder",
+      textClass: "text-light-secondary dark:text-dark-secondary",
+    },
+    tersier: {
+      label: "Tersier",
+      textClass: "text-light-tertiary dark:text-dark-tertiary",
+    },
+  };
 
 export const BerandaView: React.FC<BerandaViewProps> = ({
   wallets,
@@ -87,16 +88,16 @@ export const BerandaView: React.FC<BerandaViewProps> = ({
   const recentTransactions = transactions.slice(0, 4);
 
   const getIconContainerStyle = (tx: Transaction) => {
-    if (tx.type === 'income') {
-      return 'bg-light-surface-variant dark:bg-dark-surface-variant text-light-primary dark:text-dark-primary';
+    if (tx.type === "income") {
+      return "bg-light-surface-variant dark:bg-dark-surface-variant text-light-primary dark:text-dark-primary";
     }
-    if (tx.needTier === 'sekunder') {
-      return 'bg-light-secondary-container/25 dark:bg-dark-secondary-container/40 text-light-secondary dark:text-dark-secondary';
+    if (tx.needTier === "sekunder") {
+      return "bg-light-secondary-container/25 dark:bg-dark-secondary-container/40 text-light-secondary dark:text-dark-secondary";
     }
-    if (tx.needTier === 'tersier') {
-      return 'bg-light-tertiary-container/20 dark:bg-dark-tertiary-container/40 text-light-tertiary dark:text-dark-tertiary';
+    if (tx.needTier === "tersier") {
+      return "bg-light-tertiary-container/20 dark:bg-dark-tertiary-container/40 text-light-tertiary dark:text-dark-tertiary";
     }
-    return 'bg-light-surface-variant dark:bg-dark-surface-variant text-light-primary dark:text-dark-primary';
+    return "bg-light-surface-variant dark:bg-dark-surface-variant text-light-primary dark:text-dark-primary";
   };
 
   return (
@@ -108,21 +109,29 @@ export const BerandaView: React.FC<BerandaViewProps> = ({
           <article className="p-6 rounded-2xl bg-light-primary dark:bg-dark-primary-container text-light-on-primary dark:text-dark-on-primary-container flex flex-col gap-5">
             <div className="flex items-start justify-between gap-3">
               <div className="flex flex-col gap-1">
-                <span id="heading-saldo" className="font-label text-[12px] font-semibold tracking-[0.2px] opacity-90">
+                <span
+                  id="heading-saldo"
+                  className="font-label text-[12px] font-semibold tracking-[0.2px] opacity-90"
+                >
                   Total Saldo Semua Dompet
                 </span>
                 <div className="flex items-center gap-2">
                   <h1 className="font-display text-[30px] sm:text-[36px] leading-[1.2] tracking-[-0.4px] font-bold tabular-nums">
-                    {hideBalance ? 'Rp ••••••••' : formatRupiah(totalBalance)}
+                    {hideBalance ? "Rp ••••••••" : formatRupiah(totalBalance)}
                   </h1>
                   <button
                     type="button"
                     onClick={onToggleBalance}
-                    aria-label={hideBalance ? 'Tampilkan saldo' : 'Sembunyikan saldo'}
+                    aria-label={
+                      hideBalance ? "Tampilkan saldo" : "Sembunyikan saldo"
+                    }
                     className="inline-flex items-center justify-center w-11 h-11 -my-1 rounded-full hover:bg-light-primary-container dark:hover:bg-dark-primary/20 transition-colors duration-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
                   >
-                    <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
-                      {hideBalance ? 'visibility_off' : 'visibility'}
+                    <span
+                      className="material-symbols-outlined text-[20px]"
+                      aria-hidden="true"
+                    >
+                      {hideBalance ? "visibility_off" : "visibility"}
                     </span>
                   </button>
                 </div>
@@ -130,22 +139,33 @@ export const BerandaView: React.FC<BerandaViewProps> = ({
             </div>
 
             {/* Wallet Quick Summary Strip */}
+            {/* Wallet Quick Summary Strip */}
             <div className="grid grid-cols-3 gap-3 pt-3 border-t border-light-on-primary/20 dark:border-dark-on-primary-container/20">
-              {topWallets.map((wallet) => (
+              {topWallets.length > 0 ? (
+                topWallets.map((wallet) => (
+                  <button
+                    key={wallet.id}
+                    type="button"
+                    onClick={() => onNavigateTab("dompet")}
+                    className="flex flex-col text-left min-h-[44px] justify-center rounded-md hover:bg-white/10 px-1.5 -mx-1.5 py-1 transition-colors"
+                  >
+                    <span className="font-label text-[11px] font-medium opacity-80 truncate">
+                      {wallet.name}
+                    </span>
+                    <span className="font-label text-[12px] font-semibold tabular-nums truncate">
+                      {hideBalance ? "Rp •••••" : formatRupiah(wallet.balance)}
+                    </span>
+                  </button>
+                ))
+              ) : (
                 <button
-                  key={wallet.id}
                   type="button"
-                  onClick={() => onNavigateTab('dompet')}
-                  className="flex flex-col text-left min-h-[44px] justify-center rounded-md hover:bg-white/10 px-1.5 -mx-1.5 py-1 transition-colors"
+                  onClick={() => onNavigateTab("dompet")}
+                  className="col-span-3 text-left text-[12px] opacity-80 min-h-[44px]"
                 >
-                  <span className="font-label text-[11px] font-medium opacity-80 truncate">
-                    {wallet.name}
-                  </span>
-                  <span className="font-label text-[12px] font-semibold tabular-nums truncate">
-                    {hideBalance ? 'Rp •••••' : formatRupiah(wallet.balance)}
-                  </span>
+                  Belum ada dompet. Tambahkan dompet pertamamu.
                 </button>
-              ))}
+              )}
             </div>
 
             {/* Quick Action Buttons */}
@@ -155,7 +175,10 @@ export const BerandaView: React.FC<BerandaViewProps> = ({
                 onClick={onOpenCatat}
                 className="inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[44px] rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest text-light-primary dark:text-dark-primary hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low transition-colors duration-100 font-label text-[14px] font-semibold whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
               >
-                <span className="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">
+                <span
+                  className="material-symbols-outlined text-[18px] shrink-0"
+                  aria-hidden="true"
+                >
                   add_circle
                 </span>
                 Catat
@@ -166,7 +189,10 @@ export const BerandaView: React.FC<BerandaViewProps> = ({
                 onClick={onOpenTransfer}
                 className="inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[44px] rounded-xl bg-light-primary-container dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary border border-light-on-primary/25 dark:border-dark-on-primary/25 hover:opacity-95 transition-opacity duration-100 font-label text-[14px] font-semibold whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
               >
-                <span className="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">
+                <span
+                  className="material-symbols-outlined text-[18px] shrink-0"
+                  aria-hidden="true"
+                >
                   swap_horiz
                 </span>
                 Transfer
@@ -176,9 +202,15 @@ export const BerandaView: React.FC<BerandaViewProps> = ({
         </section>
 
         {/* Ringkasan Bulan Ini */}
-        <section aria-labelledby="heading-ringkasan" className="flex flex-col gap-3">
+        <section
+          aria-labelledby="heading-ringkasan"
+          className="flex flex-col gap-3"
+        >
           <div className="flex items-center justify-between gap-2">
-            <h2 id="heading-ringkasan" className="font-headline text-[18px] font-bold text-light-on-surface dark:text-dark-on-surface">
+            <h2
+              id="heading-ringkasan"
+              className="font-headline text-[18px] font-bold text-light-on-surface dark:text-dark-on-surface"
+            >
               Ringkasan Bulan Ini
             </h2>
             <span className="font-label text-[12px] font-semibold text-light-on-surface-variant dark:text-dark-on-surface-variant shrink-0">
@@ -192,12 +224,15 @@ export const BerandaView: React.FC<BerandaViewProps> = ({
                 <span className="font-label text-[12px] font-semibold text-light-on-surface-variant dark:text-dark-on-surface-variant">
                   Pemasukan
                 </span>
-                <span className="material-symbols-outlined text-[18px] text-light-primary dark:text-dark-primary" aria-hidden="true">
+                <span
+                  className="material-symbols-outlined text-[18px] text-light-primary dark:text-dark-primary"
+                  aria-hidden="true"
+                >
                   south_west
                 </span>
               </div>
               <p className="font-title text-[16px] sm:text-[18px] font-semibold text-light-primary dark:text-dark-primary tabular-nums">
-                {hideBalance ? '+Rp •••••••' : formatRupiah(totalIncome, true)}
+                {hideBalance ? "+Rp •••••••" : formatRupiah(totalIncome, true)}
               </p>
               <span className="font-body text-[12px] text-light-on-surface-variant dark:text-dark-on-surface-variant">
                 Gaji &amp; proyek lepas
@@ -209,15 +244,21 @@ export const BerandaView: React.FC<BerandaViewProps> = ({
                 <span className="font-label text-[12px] font-semibold text-light-on-surface-variant dark:text-dark-on-surface-variant">
                   Pengeluaran
                 </span>
-                <span className="material-symbols-outlined text-[18px] text-light-error dark:text-dark-error" aria-hidden="true">
+                <span
+                  className="material-symbols-outlined text-[18px] text-light-error dark:text-dark-error"
+                  aria-hidden="true"
+                >
                   north_east
                 </span>
               </div>
               <p className="font-title text-[16px] sm:text-[18px] font-semibold text-light-error dark:text-dark-error tabular-nums">
-                {hideBalance ? '-Rp •••••••' : formatRupiah(-totalExpense, true)}
+                {hideBalance
+                  ? "-Rp •••••••"
+                  : formatRupiah(-totalExpense, true)}
               </p>
               <span className="font-body text-[12px] text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">
-                Sisa kas {hideBalance ? '••••' : formatCompactRupiah(netCashflow)}
+                Sisa kas{" "}
+                {hideBalance ? "••••" : formatCompactRupiah(netCashflow)}
               </span>
             </article>
           </div>
@@ -228,21 +269,26 @@ export const BerandaView: React.FC<BerandaViewProps> = ({
           <section aria-label="Peringatan Anggaran" className="lg:hidden">
             <article className="p-4 rounded-2xl bg-light-secondary-container/25 dark:bg-dark-secondary-container/30 border border-light-secondary/30 dark:border-dark-secondary/30 flex items-center justify-between gap-3">
               <div className="flex items-start gap-3">
-                <span className="material-symbols-outlined material-symbols-filled text-[20px] text-light-secondary dark:text-dark-secondary shrink-0 mt-0.5" aria-hidden="true">
+                <span
+                  className="material-symbols-outlined material-symbols-filled text-[20px] text-light-secondary dark:text-dark-secondary shrink-0 mt-0.5"
+                  aria-hidden="true"
+                >
                   warning
                 </span>
                 <div className="flex flex-col gap-0.5">
                   <span className="font-title text-[14px] font-semibold text-light-on-surface dark:text-dark-on-surface">
-                    Anggaran {highestWarningBudget.category} {highestWarningBudget.pct}%
+                    Anggaran {highestWarningBudget.category}{" "}
+                    {highestWarningBudget.pct}%
                   </span>
                   <span className="font-body text-[12px] text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">
-                    Terpakai {formatRupiah(highestWarningBudget.spent)} dari batas {formatRupiah(highestWarningBudget.limit)} bulan ini.
+                    Terpakai {formatRupiah(highestWarningBudget.spent)} dari
+                    batas {formatRupiah(highestWarningBudget.limit)} bulan ini.
                   </span>
                 </div>
               </div>
               <button
                 type="button"
-                onClick={() => onNavigateTab('laporan')}
+                onClick={() => onNavigateTab("laporan")}
                 className="font-label text-[13px] font-semibold text-light-secondary dark:text-dark-secondary shrink-0 min-h-[44px] px-2 hover:underline whitespace-nowrap"
               >
                 Cek
@@ -252,14 +298,20 @@ export const BerandaView: React.FC<BerandaViewProps> = ({
         )}
 
         {/* Transaksi Terbaru */}
-        <section aria-labelledby="heading-transaksi" className="flex flex-col gap-3">
+        <section
+          aria-labelledby="heading-transaksi"
+          className="flex flex-col gap-3"
+        >
           <div className="flex items-center justify-between gap-2">
-            <h2 id="heading-transaksi" className="font-headline text-[18px] font-bold text-light-on-surface dark:text-dark-on-surface">
+            <h2
+              id="heading-transaksi"
+              className="font-headline text-[18px] font-bold text-light-on-surface dark:text-dark-on-surface"
+            >
               Transaksi Terbaru
             </h2>
             <button
               type="button"
-              onClick={() => onNavigateTab('transaksi')}
+              onClick={() => onNavigateTab("transaksi")}
               className="font-label text-[13px] font-semibold text-light-primary dark:text-dark-primary hover:underline shrink-0 min-h-[44px] px-1 whitespace-nowrap"
             >
               Lihat Semua
@@ -273,11 +325,13 @@ export const BerandaView: React.FC<BerandaViewProps> = ({
               </div>
             ) : (
               recentTransactions.map((tx) => {
-                const tierInfo = tx.needTier ? NEED_TIER_LABELS[tx.needTier] : null;
+                const tierInfo = tx.needTier
+                  ? NEED_TIER_LABELS[tx.needTier]
+                  : null;
                 const amountDisplay =
-                  tx.type === 'income'
+                  tx.type === "income"
                     ? formatRupiah(tx.amount, true)
-                    : tx.type === 'expense'
+                    : tx.type === "expense"
                       ? formatRupiah(-tx.amount, true)
                       : formatRupiah(tx.amount);
 
@@ -289,8 +343,13 @@ export const BerandaView: React.FC<BerandaViewProps> = ({
                     className="w-full p-4 flex items-center justify-between gap-3 text-left hover:bg-light-surface-container-low/70 dark:hover:bg-dark-surface-container/70 transition-colors duration-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary"
                   >
                     <div className="flex items-center gap-3 min-w-0">
-                      <div className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 ${getIconContainerStyle(tx)}`}>
-                        <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
+                      <div
+                        className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 ${getIconContainerStyle(tx)}`}
+                      >
+                        <span
+                          className="material-symbols-outlined text-[20px]"
+                          aria-hidden="true"
+                        >
                           {tx.icon}
                         </span>
                       </div>
@@ -305,7 +364,9 @@ export const BerandaView: React.FC<BerandaViewProps> = ({
                           {tierInfo && (
                             <>
                               <span aria-hidden="true">·</span>
-                              <span className={`font-medium ${tierInfo.textClass}`}>
+                              <span
+                                className={`font-medium ${tierInfo.textClass}`}
+                              >
                                 {tierInfo.label}
                               </span>
                             </>
@@ -315,14 +376,14 @@ export const BerandaView: React.FC<BerandaViewProps> = ({
                     </div>
                     <span
                       className={`font-label text-[14px] font-semibold tabular-nums shrink-0 ${
-                        tx.type === 'income'
-                          ? 'text-light-primary dark:text-dark-primary'
-                          : tx.type === 'expense'
-                            ? 'text-light-error dark:text-dark-error'
-                            : 'text-light-on-surface dark:text-dark-on-surface'
+                        tx.type === "income"
+                          ? "text-light-primary dark:text-dark-primary"
+                          : tx.type === "expense"
+                            ? "text-light-error dark:text-dark-error"
+                            : "text-light-on-surface dark:text-dark-on-surface"
                       }`}
                     >
-                      {hideBalance ? 'Rp •••••' : amountDisplay}
+                      {hideBalance ? "Rp •••••" : amountDisplay}
                     </span>
                   </button>
                 );
@@ -339,11 +400,15 @@ export const BerandaView: React.FC<BerandaViewProps> = ({
           <article className="p-5 rounded-2xl bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-4">
             <header className="flex items-center justify-between gap-3">
               <div className="flex flex-col gap-0.5">
-                <h2 id="heading-komposisi" className="font-headline text-[18px] font-bold text-light-on-surface dark:text-dark-on-surface">
+                <h2
+                  id="heading-komposisi"
+                  className="font-headline text-[18px] font-bold text-light-on-surface dark:text-dark-on-surface"
+                >
                   Komposisi Kebutuhan
                 </h2>
                 <p className="font-body text-[12px] text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">
-                  Realisasi vs target {compositionTarget.primer}/{compositionTarget.sekunder}/{compositionTarget.tersier}
+                  Realisasi vs target {compositionTarget.primer}/
+                  {compositionTarget.sekunder}/{compositionTarget.tersier}
                 </p>
               </div>
               <button
@@ -380,13 +445,17 @@ export const BerandaView: React.FC<BerandaViewProps> = ({
               {/* Primer */}
               <div className="flex items-center justify-between gap-3">
                 <div className="flex items-center gap-2.5 min-w-0">
-                  <span className="w-3 h-3 rounded-full bg-light-primary dark:bg-dark-primary shrink-0" aria-hidden="true" />
+                  <span
+                    className="w-3 h-3 rounded-full bg-light-primary dark:bg-dark-primary shrink-0"
+                    aria-hidden="true"
+                  />
                   <div className="flex flex-col min-w-0">
                     <span className="font-title text-[14px] font-semibold text-light-on-surface dark:text-dark-on-surface">
                       Primer (Pokok)
                     </span>
                     <span className="font-body text-[12px] text-light-on-surface-variant dark:text-dark-on-surface-variant truncate">
-                      Target {compositionTarget.primer}% · Makan, listrik, cicilan
+                      Target {compositionTarget.primer}% · Makan, listrik,
+                      cicilan
                     </span>
                   </div>
                 </div>
@@ -395,7 +464,7 @@ export const BerandaView: React.FC<BerandaViewProps> = ({
                     {primerPct}%
                   </span>
                   <span className="font-body text-[12px] text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">
-                    {hideBalance ? 'Rp •••••' : formatRupiah(primerAmount)}
+                    {hideBalance ? "Rp •••••" : formatRupiah(primerAmount)}
                   </span>
                 </div>
               </div>
@@ -403,13 +472,17 @@ export const BerandaView: React.FC<BerandaViewProps> = ({
               {/* Sekunder */}
               <div className="flex items-center justify-between gap-3">
                 <div className="flex items-center gap-2.5 min-w-0">
-                  <span className="w-3 h-3 rounded-full bg-light-secondary-container dark:bg-dark-secondary-container shrink-0" aria-hidden="true" />
+                  <span
+                    className="w-3 h-3 rounded-full bg-light-secondary-container dark:bg-dark-secondary-container shrink-0"
+                    aria-hidden="true"
+                  />
                   <div className="flex flex-col min-w-0">
                     <span className="font-title text-[14px] font-semibold text-light-on-surface dark:text-dark-on-surface">
                       Sekunder (Penunjang)
                     </span>
                     <span className="font-body text-[12px] text-light-on-surface-variant dark:text-dark-on-surface-variant truncate">
-                      Target {compositionTarget.sekunder}% · Internet, pakaian, kursus
+                      Target {compositionTarget.sekunder}% · Internet, pakaian,
+                      kursus
                     </span>
                   </div>
                 </div>
@@ -418,7 +491,7 @@ export const BerandaView: React.FC<BerandaViewProps> = ({
                     {sekunderPct}%
                   </span>
                   <span className="font-body text-[12px] text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">
-                    {hideBalance ? 'Rp •••••' : formatRupiah(sekunderAmount)}
+                    {hideBalance ? "Rp •••••" : formatRupiah(sekunderAmount)}
                   </span>
                 </div>
               </div>
@@ -426,13 +499,17 @@ export const BerandaView: React.FC<BerandaViewProps> = ({
               {/* Tersier */}
               <div className="flex items-center justify-between gap-3">
                 <div className="flex items-center gap-2.5 min-w-0">
-                  <span className="w-3 h-3 rounded-full bg-light-tertiary dark:bg-dark-tertiary shrink-0" aria-hidden="true" />
+                  <span
+                    className="w-3 h-3 rounded-full bg-light-tertiary dark:bg-dark-tertiary shrink-0"
+                    aria-hidden="true"
+                  />
                   <div className="flex flex-col min-w-0">
                     <span className="font-title text-[14px] font-semibold text-light-on-surface dark:text-dark-on-surface">
                       Tersier (Keinginan)
                     </span>
                     <span className="font-body text-[12px] text-light-on-surface-variant dark:text-dark-on-surface-variant truncate">
-                      Target {compositionTarget.tersier}% · Hiburan, makan di luar
+                      Target {compositionTarget.tersier}% · Hiburan, makan di
+                      luar
                     </span>
                   </div>
                 </div>
@@ -441,7 +518,7 @@ export const BerandaView: React.FC<BerandaViewProps> = ({
                     {tersierPct}%
                   </span>
                   <span className="font-body text-[12px] text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">
-                    {hideBalance ? 'Rp •••••' : formatRupiah(tersierAmount)}
+                    {hideBalance ? "Rp •••••" : formatRupiah(tersierAmount)}
                   </span>
                 </div>
               </div>
@@ -454,21 +531,26 @@ export const BerandaView: React.FC<BerandaViewProps> = ({
           <section aria-label="Peringatan Anggaran" className="hidden lg:block">
             <article className="p-4 rounded-2xl bg-light-secondary-container/25 dark:bg-dark-secondary-container/30 border border-light-secondary/30 dark:border-dark-secondary/30 flex items-center justify-between gap-3">
               <div className="flex items-start gap-3">
-                <span className="material-symbols-outlined material-symbols-filled text-[20px] text-light-secondary dark:text-dark-secondary shrink-0 mt-0.5" aria-hidden="true">
+                <span
+                  className="material-symbols-outlined material-symbols-filled text-[20px] text-light-secondary dark:text-dark-secondary shrink-0 mt-0.5"
+                  aria-hidden="true"
+                >
                   warning
                 </span>
                 <div className="flex flex-col gap-0.5">
                   <span className="font-title text-[14px] font-semibold text-light-on-surface dark:text-dark-on-surface">
-                    Anggaran {highestWarningBudget.category} {highestWarningBudget.pct}%
+                    Anggaran {highestWarningBudget.category}{" "}
+                    {highestWarningBudget.pct}%
                   </span>
                   <span className="font-body text-[12px] text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">
-                    Terpakai {formatRupiah(highestWarningBudget.spent)} dari batas {formatRupiah(highestWarningBudget.limit)} bulan ini.
+                    Terpakai {formatRupiah(highestWarningBudget.spent)} dari
+                    batas {formatRupiah(highestWarningBudget.limit)} bulan ini.
                   </span>
                 </div>
               </div>
               <button
                 type="button"
-                onClick={() => onNavigateTab('laporan')}
+                onClick={() => onNavigateTab("laporan")}
                 className="font-label text-[13px] font-semibold text-light-secondary dark:text-dark-secondary shrink-0 min-h-[44px] px-2 hover:underline whitespace-nowrap"
               >
                 Cek
@@ -478,45 +560,72 @@ export const BerandaView: React.FC<BerandaViewProps> = ({
         )}
 
         {/* Desktop Wallet Quick Summary Card */}
-        <section aria-labelledby="heading-dompet-ringkas" className="hidden lg:block">
+        <section
+          aria-labelledby="heading-dompet-ringkas"
+          className="hidden lg:block"
+        >
           <article className="p-5 rounded-2xl bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-3">
             <div className="flex items-center justify-between">
-              <h3 id="heading-dompet-ringkas" className="font-headline text-[16px] font-bold text-light-on-surface dark:text-dark-on-surface">
+              <h3
+                id="heading-dompet-ringkas"
+                className="font-headline text-[16px] font-bold text-light-on-surface dark:text-dark-on-surface"
+              >
                 Daftar Dompet
               </h3>
               <button
                 type="button"
-                onClick={() => onNavigateTab('dompet')}
+                onClick={() => onNavigateTab("dompet")}
                 className="font-label text-[13px] font-semibold text-light-primary dark:text-dark-primary hover:underline whitespace-nowrap"
               >
                 Kelola
               </button>
             </div>
             <div className="divide-y divide-light-outline-variant dark:divide-dark-outline-variant">
-              {wallets.map((w) => (
-                <div key={w.id} className="py-2.5 first:pt-1 last:pb-1 flex items-center justify-between gap-3">
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    <span className="w-8 h-8 rounded-lg bg-light-surface-variant dark:bg-dark-surface-variant text-light-primary dark:text-dark-primary flex items-center justify-center shrink-0">
-                      <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
-                        {w.icon}
-                      </span>
-                    </span>
-                    <div className="flex flex-col min-w-0">
-                      <span className="font-title text-[14px] font-medium text-light-on-surface dark:text-dark-on-surface truncate">
-                        {w.name}
-                      </span>
-                      {w.accountLabel && (
-                        <span className="font-body text-[11px] text-light-on-surface-variant dark:text-dark-on-surface-variant truncate">
-                          {w.accountLabel}
+              {wallets.length > 0 ? (
+                wallets.map((w) => (
+                  <div
+                    key={w.id}
+                    className="py-2.5 first:pt-1 last:pb-1 flex items-center justify-between gap-3"
+                  >
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <span className="w-8 h-8 rounded-lg bg-light-surface-variant dark:bg-dark-surface-variant text-light-primary dark:text-dark-primary flex items-center justify-center shrink-0">
+                        <span
+                          className="material-symbols-outlined text-[18px]"
+                          aria-hidden="true"
+                        >
+                          {w.icon}
                         </span>
-                      )}
+                      </span>
+                      <div className="flex flex-col min-w-0">
+                        <span className="font-title text-[14px] font-medium text-light-on-surface dark:text-dark-on-surface truncate">
+                          {w.name}
+                        </span>
+                        {w.accountLabel && (
+                          <span className="font-body text-[11px] text-light-on-surface-variant dark:text-dark-on-surface-variant truncate">
+                            {w.accountLabel}
+                          </span>
+                        )}
+                      </div>
                     </div>
+                    <span className="font-label text-[14px] font-semibold text-light-on-surface dark:text-dark-on-surface tabular-nums shrink-0">
+                      {hideBalance ? "Rp •••••" : formatRupiah(w.balance)}
+                    </span>
                   </div>
-                  <span className="font-label text-[14px] font-semibold text-light-on-surface dark:text-dark-on-surface tabular-nums shrink-0">
-                    {hideBalance ? 'Rp •••••' : formatRupiah(w.balance)}
-                  </span>
+                ))
+              ) : (
+                <div className="py-5 text-center">
+                  <p className="text-[13px] text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                    Belum ada dompet.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => onNavigateTab("dompet")}
+                    className="mt-2 text-[13px] font-semibold text-light-primary dark:text-dark-primary hover:underline"
+                  >
+                    Tambahkan dompet
+                  </button>
                 </div>
-              ))}
+              )}
             </div>
           </article>
         </section>

@@ -1,10 +1,10 @@
-export type NavTab = 'beranda' | 'transaksi' | 'dompet' | 'laporan' | 'menu';
+export type NavTab = "beranda" | "transaksi" | "dompet" | "laporan" | "menu";
 
-export type TransactionType = 'expense' | 'income' | 'transfer';
+export type TransactionType = "expense" | "income" | "transfer";
 
-export type NeedTier = 'primer' | 'sekunder' | 'tersier';
+export type NeedTier = "primer" | "sekunder" | "tersier";
 
-export type WalletType = 'bank' | 'ewallet' | 'cash';
+export type WalletType = "bank" | "ewallet" | "cash";
 
 export interface Wallet {
   id: string;
@@ -43,11 +43,20 @@ export interface CompositionTarget {
   tersier: number;
 }
 
+export interface UserProfile {
+  fullName: string;
+  email: string;
+  phone: string;
+  currency: string;
+  occupation: string;
+  monthlyIncomeEstimate: number;
+}
+
 export interface AppNotification {
   id: string;
   title: string;
   message: string;
-  severity: 'warning' | 'info';
+  severity: "warning" | "info";
   dateLabel: string;
   read: boolean;
   targetTab?: NavTab;
